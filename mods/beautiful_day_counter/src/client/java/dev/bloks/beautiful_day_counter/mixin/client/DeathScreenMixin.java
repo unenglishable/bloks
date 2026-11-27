@@ -2,13 +2,13 @@ package dev.bloks.beautiful_day_counter.mixin.client;
 
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
 import java.util.Locale;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -20,52 +20,53 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin extends Screen {
-  @Shadow @Final @Mutable private Text scoreText;
+  @Shadow @Final @Mutable private Component deathScore;
 
-  @Unique private Text beautiful_day_counter$baseScoreText;
+  @Unique private Component beautiful_day_counter$baseScoreText;
 
   @Unique
   private static final SoundEvent BEAUTIFUL_DAY_COUNTER$HIKARI_CLIP =
-      SoundEvent.of(Identifier.of("beautiful_day_counter", "hikari_8_bit"));
+      SoundEvent.createVariableRangeEvent(
+          Identifier.fromNamespaceAndPath("beautiful_day_counter", "hikari_8_bit"));
 
   @Unique private boolean beautiful_day_counter$clipPlayed;
 
-  protected DeathScreenMixin(Text title) {
+  protected DeathScreenMixin(Component title) {
     super(title);
   }
 
-  @Inject(method = "render", at = @At("HEAD"))
+  @Inject(method = "extractRenderState", at = @At("HEAD"))
   private void beautiful_day_counter$decorateScoreText(
-      DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+      GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
     if (beautiful_day_counter$baseScoreText == null) {
-      beautiful_day_counter$baseScoreText = scoreText;
+      beautiful_day_counter$baseScoreText = deathScore;
     } else {
-      scoreText = beautiful_day_counter$baseScoreText;
+      deathScore = beautiful_day_counter$baseScoreText;
     }
     long day = ClientState.get().getCurrentDay();
-    var mc = MinecraftClient.getInstance();
-    if (day <= 0 && mc != null && mc.world != null) {
-      day = (mc.world.getTimeOfDay() / 24000L) + 1L;
+    var mc = Minecraft.getInstance();
+    if (day <= 0 && mc != null && mc.level != null) {
+      day = (mc.level.getOverworldClockTime() / 24000L) + 1L;
     }
     if (day <= 0 || mc == null) {
       return;
     }
-    if (mc.world != null && mc.world.getLevelProperties().isHardcore()) {
+    if (mc.level != null && mc.level.getLevelData().isHardcore()) {
       String label = ClientState.get().getDayLabel();
-      Text decorated =
+      Component decorated =
           beautiful_day_counter$baseScoreText
               .copy()
-              .append(Text.literal(" • " + label + " " + Math.max(day, 1)));
-      scoreText = decorated;
+              .append(Component.literal(" • " + label + " " + Math.max(day, 1)));
+      deathScore = decorated;
       beautiful_day_counter$maybePlayClip(mc);
     }
   }
 
-  @Inject(method = "render", at = @At("TAIL"))
+  @Inject(method = "extractRenderState", at = @At("TAIL"))
   private void beautiful_day_counter$restoreScoreText(
-      DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+      GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
     if (beautiful_day_counter$baseScoreText != null) {
-      scoreText = beautiful_day_counter$baseScoreText;
+      deathScore = beautiful_day_counter$baseScoreText;
     }
   }
 
@@ -75,7 +76,7 @@ public abstract class DeathScreenMixin extends Screen {
   }
 
   @Unique
-  private void beautiful_day_counter$maybePlayClip(MinecraftClient mc) {
+  private void beautiful_day_counter$maybePlayClip(Minecraft mc) {
     if (beautiful_day_counter$clipPlayed || !ClientState.get().isDeathClipEnabled()) {
       return;
     }
@@ -88,14 +89,13 @@ public abstract class DeathScreenMixin extends Screen {
   }
 
   @Unique
-  private static String beautiful_day_counter$describeWorld(MinecraftClient mc) {
-    var world = mc.world;
+  private static String beautiful_day_counter$describeWorld(Minecraft mc) {
+    var world = mc.level;
     if (world == null) {
       return "";
     }
-    boolean hardcore = world.getLevelProperties().isHardcore();
-    var gameMode =
-        mc.interactionManager != null ? mc.interactionManager.getCurrentGameMode() : null;
+    boolean hardcore = world.getLevelData().isHardcore();
+    var gameMode = mc.gameMode != null ? mc.gameMode.getPlayerMode() : null;
     var difficulty = world.getDifficulty();
 
     StringBuilder builder = new StringBuilder();
@@ -109,7 +109,7 @@ public abstract class DeathScreenMixin extends Screen {
       if (!builder.isEmpty()) {
         builder.append(" • ");
       }
-      builder.append(capitalize(difficulty.getName()));
+      builder.append(capitalize(difficulty.getSerializedName()));
     }
     return builder.toString();
   }

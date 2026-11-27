@@ -24,7 +24,7 @@
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader}",
-    "fabric": ">=${fabric_api}",
+    "fabric-api": ">=${fabric_api}",
     "minecraft": ">=${minecraft}"
   },
   "suggests": {
