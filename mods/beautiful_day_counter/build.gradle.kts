@@ -42,6 +42,11 @@ configurations.configureEach {
 
 val vc = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
+// gradle.properties holds plain semver (semantic-release rewrites it). Append the Minecraft version
+// as SemVer build metadata, e.g. 1.0.0+26.3, so the jar name, fabric.mod.json and the published
+// version all say which Minecraft release the build targets.
+version = "${project.version}+${vc.findVersion("minecraft").get().requiredVersion}"
+
 tasks.processResources {
   val props = mapOf(
     "version" to project.version.toString(),

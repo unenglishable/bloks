@@ -7,6 +7,15 @@ Tagging scheme
 - Format: `<modid>-v<semver>` (examples: `beautiful_day_counter-v0.1.0`).
 - The workflow builds only the tagged mod and attaches its JAR to the release.
 
+Version format
+
+- Git tags and `gradle.properties` hold plain semver (`beautiful_day_counter-v1.0.0`);
+  semantic-release owns these.
+- Gradle appends the Minecraft version from `gradle/libs.versions.toml` as SemVer build metadata, so
+  the jar, `fabric.mod.json` and the Modrinth/CurseForge version are all `1.0.0+26.3`. The publish
+  workflows read `game-versions` from the same place, so bumping `minecraft` in the catalog is the
+  only change needed to retarget a release.
+
 Per‑module versioning
 
 - Each mod defines its own version in `mods/<modid>/gradle.properties` (e.g., `version=0.1.0`).
