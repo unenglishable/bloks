@@ -29,7 +29,7 @@ subprojects {
   apply(plugin = "com.github.spotbugs")
 
   configure<CheckstyleExtension> {
-    toolVersion = "10.16.0"
+    toolVersion = "14.4.0"
     // Use the repo-root config for all modules instead of per-module paths
     configDirectory.set(rootProject.file("config/checkstyle"))
     isShowViolations = true
