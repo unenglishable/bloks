@@ -32,7 +32,7 @@ jobs:
           gradle-version: 9.9.2
           gradle-home-cache-includes: caches wrapper
 
-      - name: Set up Node 20
+      - name: Set up Node 24
         uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
