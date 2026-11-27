@@ -51,22 +51,22 @@ jobs:
         if: steps.guard.outputs.should_publish == 'true'
         run: git checkout ${{ steps.meta.outputs.tag }}
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         if: steps.guard.outputs.should_publish == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Setup Gradle
         if: steps.guard.outputs.should_publish == 'true'
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: 9.3.0
+          gradle-version: 9.9.2
           gradle-home-cache-includes: caches wrapper
 
-      - name: Build and remap
+      - name: Build
         if: steps.guard.outputs.should_publish == 'true'
-        run: gradle :mods:${MODID}:build :mods:${MODID}:remapJar
+        run: gradle :mods:${MODID}:build
 
       - name: Prepare release jar
         if: steps.guard.outputs.should_publish == 'true'
@@ -85,8 +85,8 @@ jobs:
           version: ${{ steps.meta.outputs.version }}
           version-type: release
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: 26.3
+          java: 25
           changelog: mods/${{ env.MODID }}/CHANGELOG.md
           fail-mode: warn
 
@@ -101,7 +101,7 @@ jobs:
           version: ${{ steps.meta.outputs.version }}
           version-type: release
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: 26.3
+          java: 25
           changelog: mods/${{ env.MODID }}/CHANGELOG.md
           fail-mode: warn
