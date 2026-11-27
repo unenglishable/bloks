@@ -3,8 +3,8 @@
 Source notes from the product brief (kept for history and reference during development).
 
 - Platform: Minecraft Java, Fabric Loader with Fabric API.
-- Server version: 1.21.11.
-- Fabric API: 0.141.1 + 1.21.11.
+- Server version: 26.3.
+- Fabric API: 0.167.0 + 26.3.
 - Mod name: "Beautiful Day Counter".
 - Mod ID: `beautiful_day_counter`.
 

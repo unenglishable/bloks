@@ -19,14 +19,15 @@
 ## Build, Test, and Development Commands
 
 - Build all modules: `./gradlew build`
-- Remap jar for distribution: `./gradlew :mods:<modid>:remapJar`
+- Build jar for distribution: `./gradlew :mods:<modid>:build` (jar in `build/libs/`; 26.x needs no
+  remap)
 - Run dev client: `./gradlew :mods:<modid>:runClient`
 - Run dev server: `./gradlew :mods:<modid>:runServer`
 - Run tests (all/one): `./gradlew test` / `./gradlew :mods:<modid>:test`
 
-Tooling via asdf
+Tooling via mise
 
-- Prefer asdf for toolchains. See `docs/TOOLING.md`.
+- Prefer mise (reads `.tool-versions`) for toolchains. See `docs/TOOLING.md`.
 - If the Gradle wrapper is missing locally, generate it with `scripts/bootstrap-wrapper.sh`
   (requires a locally installed Gradle via asdf) or use `gradle` directly.
 - Versions source of truth: `.tool-versions`. Keep CI workflows (Gradle/Node) aligned with it.
@@ -38,7 +39,7 @@ Tooling via asdf
   - `net.fabricmc:fabric-loader`
   - `net.fabricmc.fabric-api:fabric-api`
   - Minecraft version (compat matrix per mod as needed)
-- Use Java 17 (or 21 for newer MC) via Gradle toolchains.
+- Use Java 25 for Minecraft 26.x (Java 21 for 1.21.x) via Gradle toolchains.
 
 ## External Documentation (Context7)
 
@@ -64,7 +65,7 @@ Tooling via asdf
 
 - Preferred: `implementation(project(":libs:common"))` for shared logic; keep code
   platform-agnostic.
-- Avoid shading unless necessary; Loom remapping handles mod jars.
+- Avoid shading unless necessary; Loom handles mod jars (26.x is unobfuscated, so no remapping).
 
 ## Testing Guidelines
 

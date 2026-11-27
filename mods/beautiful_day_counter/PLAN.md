@@ -32,7 +32,7 @@ Testing
 
 Packaging
 
-- Build: `./gradlew :mods:beautiful_day_counter:build` and `:remapJar`.
+- Build: `./gradlew :mods:beautiful_day_counter:build` (no `remapJar`: 26.x is unobfuscated).
 - Run dev: `./gradlew :mods:beautiful_day_counter:runClient|runServer`.
 - CI tasks (2026-01-27):
   - Add explicit `test` step to GitHub Actions build. [Completed]

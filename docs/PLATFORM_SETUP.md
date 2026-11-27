@@ -35,5 +35,5 @@ then wire them into GitHub Actions for publishing.
 ## Publishing workflow usage
 
 - Trigger `Publish Mod (Semantic Release)` and pass `modid` (e.g., `beautiful_day_counter`).
-- The workflow bumps the version, tags `<modid>-vX.Y.Z`, builds/remaps jars (Java 21), creates a
-  GitHub Release, and publishes to Modrinth/CurseForge when credentials are set.
+- The workflow bumps the version, tags `<modid>-vX.Y.Z`, builds jars (Java 25), creates a GitHub
+  Release, and publishes to Modrinth/CurseForge when credentials are set.
