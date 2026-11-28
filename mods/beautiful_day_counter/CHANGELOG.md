@@ -1,3 +1,13 @@
+# [1.0.0](https://github.com/unenglishable/bloks/compare/beautiful_day_counter-v0.3.0...beautiful_day_counter-v1.0.0) (2026-11-28)
+
+
+* feat(beautiful_day_counter)!: support Minecraft 26.3 ([2c63341](https://github.com/unenglishable/bloks/commit/2c63341d2f276bacb7276a066bcbd860af9fd610))
+
+
+### BREAKING CHANGES
+
+* requires Minecraft 26.3 and Java 25; Minecraft 1.21.x is no longer supported.
+
 # [0.3.0](https://github.com/unenglishable/bloks/compare/beautiful_day_counter-v0.2.0...beautiful_day_counter-v0.3.0) (2026-02-03)
 
 
