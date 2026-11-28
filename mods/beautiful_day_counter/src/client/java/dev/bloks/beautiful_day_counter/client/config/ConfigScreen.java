@@ -2,22 +2,23 @@ package dev.bloks.beautiful_day_counter.client.config;
 
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class ConfigScreen extends Screen {
   private final Screen parent;
-  private TextFieldWidget labelField;
-  private ButtonWidget toggleHudBtn;
-  private ButtonWidget cornerBtn;
-  private ButtonWidget toastBtn;
-  private ButtonWidget deathClipBtn;
+  private EditBox labelField;
+  private Button toggleHudBtn;
+  private Button cornerBtn;
+  private Button toastBtn;
+  private Button deathClipBtn;
   // Moon feature removed
-  private ButtonWidget saveBtn;
-  private ButtonWidget cancelBtn;
+  private Button saveBtn;
+  private Button cancelBtn;
   private final Config config;
   private int scroll = 0;
   private int contentHeight = 0;
@@ -29,7 +30,7 @@ public class ConfigScreen extends Screen {
       value = "EI_EXPOSE_REP2",
       justification = "Holding parent reference for navigation; not exposed outside")
   public ConfigScreen(Screen parent, Config config) {
-    super(Text.translatable("ui.beautiful_day_counter.config.title"));
+    super(Component.translatable("ui.beautiful_day_counter.config.title"));
     this.parent = parent;
     this.config = config;
   }
@@ -41,80 +42,80 @@ public class ConfigScreen extends Screen {
 
     // Label input
     labelField =
-        new TextFieldWidget(
-            this.textRenderer,
+        new EditBox(
+            this.font,
             centerX - 100,
             y,
             200,
             20,
-            Text.translatable("ui.beautiful_day_counter.label.caption"));
+            Component.translatable("ui.beautiful_day_counter.label.caption"));
     labelField.setMaxLength(32);
-    labelField.setText(config.label);
+    labelField.setValue(config.label);
     // Hint text when empty, similar to Create World "World Name" field
     updateSuggestion();
-    labelField.setChangedListener(s -> updateSuggestion());
-    addDrawableChild(labelField);
+    labelField.setResponder(s -> updateSuggestion());
+    addRenderableWidget(labelField);
 
     y += 30;
     // Toggle HUD button
     toggleHudBtn =
-        ButtonWidget.builder(
+        Button.builder(
                 hudLabel(),
                 b -> {
                   config.hudVisible = !config.hudVisible;
                   b.setMessage(hudLabel());
                 })
-            .dimensions(centerX - 100, y, 200, 20)
+            .bounds(centerX - 100, y, 200, 20)
             .build();
-    addDrawableChild(toggleHudBtn);
+    addRenderableWidget(toggleHudBtn);
 
     y += 30;
     // Corner selector
     cornerBtn =
-        ButtonWidget.builder(
+        Button.builder(
                 cornerLabel(),
                 b -> {
                   config.hudCorner = nextCorner(config.hudCorner);
                   b.setMessage(cornerLabel());
                 })
-            .dimensions(centerX - 100, y, 200, 20)
+            .bounds(centerX - 100, y, 200, 20)
             .build();
-    addDrawableChild(cornerBtn);
+    addRenderableWidget(cornerBtn);
 
     y += 30;
     // Toast toggle (placed after HUD settings to keep them grouped)
     toastBtn =
-        ButtonWidget.builder(
+        Button.builder(
                 toastLabel(),
                 b -> {
                   config.showToast = !config.showToast;
                   b.setMessage(toastLabel());
                 })
-            .dimensions(centerX - 100, y, 200, 20)
+            .bounds(centerX - 100, y, 200, 20)
             .build();
-    addDrawableChild(toastBtn);
+    addRenderableWidget(toastBtn);
 
     y += 30;
     // Death clip toggle
     deathClipBtn =
-        ButtonWidget.builder(
+        Button.builder(
                 deathClipLabel(),
                 b -> {
                   config.playDeathClip = !config.playDeathClip;
                   b.setMessage(deathClipLabel());
                 })
-            .dimensions(centerX - 100, y, 200, 20)
+            .bounds(centerX - 100, y, 200, 20)
             .build();
-    addDrawableChild(deathClipBtn);
+    addRenderableWidget(deathClipBtn);
 
     y += 30;
     // Moon feature removed
     // Save
     saveBtn =
-        ButtonWidget.builder(
-                Text.translatable("ui.beautiful_day_counter.save"),
+        Button.builder(
+                Component.translatable("ui.beautiful_day_counter.save"),
                 b -> {
-                  config.label = labelField.getText();
+                  config.label = labelField.getValue();
                   config.save();
                   // Apply to live state
                   var state = ClientState.get();
@@ -126,51 +127,51 @@ public class ConfigScreen extends Screen {
                   state.setToastEnabled(config.showToast);
                   state.setDeathClipEnabled(config.playDeathClip);
                   // Moon feature removed
-                  MinecraftClient.getInstance().setScreen(parent);
+                  Minecraft.getInstance().setScreenAndShow(parent);
                 })
-            .dimensions(centerX - 100, y, 95, CONTROL_HEIGHT)
+            .bounds(centerX - 100, y, 95, CONTROL_HEIGHT)
             .build();
-    addDrawableChild(saveBtn);
+    addRenderableWidget(saveBtn);
 
     // Cancel
     cancelBtn =
-        ButtonWidget.builder(
-                Text.translatable("ui.beautiful_day_counter.cancel"),
-                b -> MinecraftClient.getInstance().setScreen(parent))
-            .dimensions(centerX + 5, y, 95, CONTROL_HEIGHT)
+        Button.builder(
+                Component.translatable("ui.beautiful_day_counter.cancel"),
+                b -> Minecraft.getInstance().setScreenAndShow(parent))
+            .bounds(centerX + 5, y, 95, CONTROL_HEIGHT)
             .build();
-    addDrawableChild(cancelBtn);
+    addRenderableWidget(cancelBtn);
 
     // Initial layout (centered if fits; else enable scroll)
     relayout();
   }
 
-  private Text hudLabel() {
+  private Component hudLabel() {
     return config.hudVisible
-        ? Text.translatable("ui.beautiful_day_counter.hud.visible")
-        : Text.translatable("ui.beautiful_day_counter.hud.hidden");
+        ? Component.translatable("ui.beautiful_day_counter.hud.visible")
+        : Component.translatable("ui.beautiful_day_counter.hud.hidden");
   }
 
-  private Text toastLabel() {
+  private Component toastLabel() {
     return config.showToast
-        ? Text.translatable("ui.beautiful_day_counter.toast.enabled")
-        : Text.translatable("ui.beautiful_day_counter.toast.disabled");
+        ? Component.translatable("ui.beautiful_day_counter.toast.enabled")
+        : Component.translatable("ui.beautiful_day_counter.toast.disabled");
   }
 
-  private Text deathClipLabel() {
+  private Component deathClipLabel() {
     return config.playDeathClip
-        ? Text.translatable("ui.beautiful_day_counter.death_clip.enabled")
-        : Text.translatable("ui.beautiful_day_counter.death_clip.disabled");
+        ? Component.translatable("ui.beautiful_day_counter.death_clip.enabled")
+        : Component.translatable("ui.beautiful_day_counter.death_clip.disabled");
   }
 
   // Moon feature removed
 
-  private Text cornerLabel() {
+  private Component cornerLabel() {
     return switch (config.hudCorner.toLowerCase()) {
-      case "top_left" -> Text.translatable("ui.beautiful_day_counter.corner.top_left");
-      case "top_right" -> Text.translatable("ui.beautiful_day_counter.corner.top_right");
-      case "bottom_left" -> Text.translatable("ui.beautiful_day_counter.corner.bottom_left");
-      default -> Text.translatable("ui.beautiful_day_counter.corner.bottom_right");
+      case "top_left" -> Component.translatable("ui.beautiful_day_counter.corner.top_left");
+      case "top_right" -> Component.translatable("ui.beautiful_day_counter.corner.top_right");
+      case "bottom_left" -> Component.translatable("ui.beautiful_day_counter.corner.bottom_left");
+      default -> Component.translatable("ui.beautiful_day_counter.corner.bottom_right");
     };
   }
 
@@ -187,24 +188,27 @@ public class ConfigScreen extends Screen {
     if (labelField == null) {
       return;
     }
-    boolean empty = labelField.getText() == null || labelField.getText().isEmpty();
+    boolean empty = labelField.getValue() == null || labelField.getValue().isEmpty();
     labelField.setSuggestion(
-        empty ? Text.translatable("ui.beautiful_day_counter.label.suggestion").getString() : null);
+        empty
+            ? Component.translatable("ui.beautiful_day_counter.label.suggestion").getString()
+            : null);
   }
 
   @Override
-  public void render(
-      net.minecraft.client.gui.DrawContext context, int mouseX, int mouseY, float delta) {
-    super.render(context, mouseX, mouseY, delta);
+  public void extractRenderState(
+      GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    super.extractRenderState(context, mouseX, mouseY, delta);
     if (labelField != null) {
       int lx = labelField.getX();
       int ly = labelField.getY() - 12;
-      context.drawTextWithShadow(
-          this.textRenderer,
-          Text.translatable("ui.beautiful_day_counter.label.caption"),
+      context.text(
+          this.font,
+          Component.translatable("ui.beautiful_day_counter.label.caption"),
           lx,
           ly,
-          0xFFFFFFFF);
+          0xFFFFFFFF,
+          true);
     }
     // Optional simple scrollbar indicator on the right
     int viewport = this.height - 2 * MARGIN;

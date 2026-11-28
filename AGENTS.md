@@ -19,14 +19,15 @@
 ## Build, Test, and Development Commands
 
 - Build all modules: `./gradlew build`
-- Remap jar for distribution: `./gradlew :mods:<modid>:remapJar`
+- Build jar for distribution: `./gradlew :mods:<modid>:build` (jar in `build/libs/`; 26.x needs no
+  remap)
 - Run dev client: `./gradlew :mods:<modid>:runClient`
 - Run dev server: `./gradlew :mods:<modid>:runServer`
 - Run tests (all/one): `./gradlew test` / `./gradlew :mods:<modid>:test`
 
-Tooling via asdf
+Tooling via mise
 
-- Prefer asdf for toolchains. See `docs/TOOLING.md`.
+- Prefer mise (reads `.tool-versions`) for toolchains. See `docs/TOOLING.md`.
 - If the Gradle wrapper is missing locally, generate it with `scripts/bootstrap-wrapper.sh`
   (requires a locally installed Gradle via asdf) or use `gradle` directly.
 - Versions source of truth: `.tool-versions`. Keep CI workflows (Gradle/Node) aligned with it.
@@ -38,7 +39,7 @@ Tooling via asdf
   - `net.fabricmc:fabric-loader`
   - `net.fabricmc.fabric-api:fabric-api`
   - Minecraft version (compat matrix per mod as needed)
-- Use Java 17 (or 21 for newer MC) via Gradle toolchains.
+- Use Java 25 for Minecraft 26.x (Java 21 for 1.21.x) via Gradle toolchains.
 
 ## External Documentation (Context7)
 
@@ -64,7 +65,7 @@ Tooling via asdf
 
 - Preferred: `implementation(project(":libs:common"))` for shared logic; keep code
   platform-agnostic.
-- Avoid shading unless necessary; Loom remapping handles mod jars.
+- Avoid shading unless necessary; Loom handles mod jars (26.x is unobfuscated, so no remapping).
 
 ## Testing Guidelines
 
@@ -149,6 +150,20 @@ Documentation boundaries
 - Per-mod specifics (usage, config, dev notes) live under that mod’s directory.
 
 ## External Data & Version Pinning
+
+- **Pin released versions only, never betas/alphas/snapshots/RCs.** Players run the latest _release_
+  of Fabric API, Mod Menu, etc., and the mod's `fabric.mod.json` dependency floor is taken from the
+  catalog versions, so pinning a pre-release makes the mod unloadable for them (e.g. we use Fabric
+  API 0.166.2, not the 0.167.0 beta).
+
+  - Check the release channel, not Maven's `<latest>` (it includes pre-releases). For
+    Modrinth-hosted projects:
+    `curl -s 'https://api.modrinth.com/v2/project/<slug>/version?game_versions=["<mc>"]&loaders=["fabric"]'`
+    and pick the newest with `version_type: release`.
+  - Re-check when bumping the Minecraft version and before each release.
+  - Current exception: Fabric Loom is on `1.20.0-alpha.32` because the stable 1.19.6 cannot resolve
+    Minecraft 26.3's LWJGL libraries. Loom is a build tool and is not shipped to players. Move to
+    the stable release as soon as one supports 26.x.
 
 - Do not claim knowledge of “latest” dependency/plugin versions if network access is unavailable.
 - When a version is needed, ask the user to provide authoritative metadata (e.g.,

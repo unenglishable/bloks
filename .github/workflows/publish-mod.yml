@@ -35,6 +35,9 @@ jobs:
             echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
             echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           fi
+          # Minecraft version this build targets (single source of truth: the version catalog)
+          MC=$(sed -n 's/^minecraft = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          echo "mc=${MC}" >> "$GITHUB_OUTPUT"
 
       - name: Confirm release tag exists
         id: guard
@@ -51,28 +54,28 @@ jobs:
         if: steps.guard.outputs.should_publish == 'true'
         run: git checkout ${{ steps.meta.outputs.tag }}
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         if: steps.guard.outputs.should_publish == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Setup Gradle
         if: steps.guard.outputs.should_publish == 'true'
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: 9.3.0
+          gradle-version: 9.9.2
           gradle-home-cache-includes: caches wrapper
 
-      - name: Build and remap
+      - name: Build
         if: steps.guard.outputs.should_publish == 'true'
-        run: gradle :mods:${MODID}:build :mods:${MODID}:remapJar
+        run: gradle :mods:${MODID}:build
 
       - name: Prepare release jar
         if: steps.guard.outputs.should_publish == 'true'
         run: |
           mkdir -p mods/${MODID}/dist
-          cp mods/${MODID}/build/libs/${MODID}-${{ steps.meta.outputs.version }}.jar mods/${MODID}/dist/${MODID}-${{ steps.meta.outputs.version }}.jar
+          cp mods/${MODID}/build/libs/${MODID}-${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}.jar mods/${MODID}/dist/
 
       - name: Publish to Modrinth
         if: steps.guard.outputs.should_publish == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != ''
@@ -80,13 +83,13 @@ jobs:
         with:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
-          files: mods/${{ env.MODID }}/dist/${{ env.MODID }}-${{ steps.meta.outputs.version }}.jar
-          name: Beautiful Day Counter ${{ steps.meta.outputs.version }}
-          version: ${{ steps.meta.outputs.version }}
+          files: mods/${{ env.MODID }}/dist/${{ env.MODID }}-${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}.jar
+          name: Beautiful Day Counter ${{ steps.meta.outputs.version }} (MC ${{ steps.meta.outputs.mc }})
+          version: ${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}
           version-type: release
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: ${{ steps.meta.outputs.mc }}
+          java: 25
           changelog: mods/${{ env.MODID }}/CHANGELOG.md
           fail-mode: warn
 
@@ -96,12 +99,12 @@ jobs:
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
-          files: mods/${{ env.MODID }}/dist/${{ env.MODID }}-${{ steps.meta.outputs.version }}.jar
-          name: Beautiful Day Counter ${{ steps.meta.outputs.version }}
-          version: ${{ steps.meta.outputs.version }}
+          files: mods/${{ env.MODID }}/dist/${{ env.MODID }}-${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}.jar
+          name: Beautiful Day Counter ${{ steps.meta.outputs.version }} (MC ${{ steps.meta.outputs.mc }})
+          version: ${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}
           version-type: release
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: ${{ steps.meta.outputs.mc }}
+          java: 25
           changelog: mods/${{ env.MODID }}/CHANGELOG.md
           fail-mode: warn

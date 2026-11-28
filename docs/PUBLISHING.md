@@ -5,7 +5,16 @@ This monorepo publishes each Fabric mod independently via tags and GitHub Releas
 Tagging scheme
 
 - Format: `<modid>-v<semver>` (examples: `beautiful_day_counter-v0.1.0`).
-- The workflow builds only the tagged mod and attaches its remapped JAR to the release.
+- The workflow builds only the tagged mod and attaches its JAR to the release.
+
+Version format
+
+- Git tags and `gradle.properties` hold plain semver (`beautiful_day_counter-v1.0.0`);
+  semantic-release owns these.
+- Gradle appends the Minecraft version from `gradle/libs.versions.toml` as SemVer build metadata, so
+  the jar, `fabric.mod.json` and the Modrinth/CurseForge version are all `1.0.0+26.3`. The publish
+  workflows read `game-versions` from the same place, so bumping `minecraft` in the catalog is the
+  only change needed to retarget a release.
 
 Per‑module versioning
 
@@ -16,9 +25,8 @@ Per‑module versioning
   - Tag format must be namespaced (e.g., `beautiful_day_counter-v${version}`) so multiple mods can
     coexist in one repo.
   - The `prepare` step should update the mod’s `gradle.properties` (set
-    `version=${nextRelease.version}`) and build/remap the jar
-    (`gradle :mods:<modid>:build :mods:<modid>:remapJar`) so the release assets match the new
-    version.
+    `version=${nextRelease.version}`) and build the jar (`gradle :mods:<modid>:build`) so the
+    release assets match the new version.
   - `@semantic-release/git` commits `gradle.properties` + `CHANGELOG.md`.
   - `@semantic-release/github` should upload the built jar (e.g., `build/libs/<modid>-*.jar`) so the
     GitHub Release reflects the mod version.
@@ -28,7 +36,7 @@ Release workflows
 - Tag-driven: `.github/workflows/release.yml` builds on tags `<modid>-v*` and uploads jars.
 - Semantic-release (recommended): `.github/workflows/publish-mod.yml` runs on demand with input
   `modid`, computes the next version from commit history, updates the module’s `gradle.properties`,
-  creates the tag and GitHub Release, builds/remaps jars, and uploads artifacts.
+  creates the tag and GitHub Release, builds jars, and uploads artifacts.
 
 Platform publishing (optional)
 

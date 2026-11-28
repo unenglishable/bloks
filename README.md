@@ -11,7 +11,7 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
   - [gradle/libs.versions.toml](gradle/libs.versions.toml) MC/loader/API/loom versions
 - Mods
   - mods/<modid>/
-    - [build.gradle.kts](mods/beautiful_day_counter/build.gradle.kts) Loom + deps (Java 21)
+    - [build.gradle.kts](mods/beautiful_day_counter/build.gradle.kts) Loom + deps (Java 25)
     - src layout: `src/main/...` code;
       [fabric.mod.json](mods/beautiful_day_counter/src/main/resources/fabric.mod.json)
     - `src/client/...` client-only code
@@ -20,9 +20,9 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
       [DESIGN.md](mods/beautiful_day_counter/DESIGN.md)
 - Shared & CI
   - [scripts/bootstrap-wrapper.sh](scripts/bootstrap-wrapper.sh) create local Gradle wrapper
-- [ci.yml](.github/workflows/ci.yml) PR/branch build + remapJar (Java 21, Gradle 9.3.0), versions
-  from `.tool-versions`
-  - [release.yml](.github/workflows/release.yml) tag-driven release `<modid>-v*` (Java 21)
+- [ci.yml](.github/workflows/ci.yml) PR/branch build (Java 25, Gradle 9.9.2), versions from
+  `.tool-versions`
+  - [release.yml](.github/workflows/release.yml) tag-driven release `<modid>-v*` (Java 25)
   - [publish-mod.yml](.github/workflows/publish-mod.yml) semantic-release per mod (manual)
   - Docs: [AGENTS.md](AGENTS.md), [CI_PLAN.md](docs/CI_PLAN.md),
     [PUBLISHING.md](docs/PUBLISHING.md), [PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md)
@@ -35,15 +35,15 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
     [release.yml](.github/workflows/release.yml)).
   - Semantic Release: run Publish Mod (Semantic Release) with `modid` (see
     [publish-mod.yml](.github/workflows/publish-mod.yml)) to bump version from commits, tag, build
-    (Java 21), upload jars, and optionally publish to Modrinth/CurseForge.
+    (Java 25), upload jars, and optionally publish to Modrinth/CurseForge.
 - Token setup: see [docs/PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md). Publishing details in
   [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Test In-Game
 
 - Local dev client: `./gradlew :mods:<modid>:runClient` (fastest for iteration).
-- Build a jar: `./gradlew :mods:<modid>:remapJar` → find jar in `mods/<modid>/build/libs/` and copy
-  it to your Fabric `mods/` folder (client or server).
+- Build a jar: `./gradlew :mods:<modid>:build` → find jar in `mods/<modid>/build/libs/` and copy it
+  to your Fabric `mods/` folder (client or server).
 - From CI: open a CI run artifact `mod-jars-java-<ver>` and download the jar.
 
 ## Lint & Code Quality
@@ -72,12 +72,12 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
 
 ## Getting Started (new machine)
 
-1. Install with asdf (recommended): see [docs/TOOLING.md](docs/TOOLING.md).
-2. Ensure `java -version` reports 21.x; install Gradle (9.3.0) and Node per `.tool-versions` via
-   asdf.
+1. Install with mise (recommended; asdf also works): see [docs/TOOLING.md](docs/TOOLING.md).
+2. Ensure `java -version` reports 25.x; install Gradle (9.9.2) and Node per `.tool-versions` via
+   `mise install`.
 3. Option A (wrapper): run `scripts/bootstrap-wrapper.sh` once (reads Gradle version from
    `.tool-versions`), then use `./gradlew`. Option B (no wrapper): use `gradle` directly if
-   installed via asdf.
+   installed via mise.
 4. Build: `./gradlew build` (or `gradle build`).
 5. Run dev: `./gradlew :mods:<modid>:runClient` or `:runServer`.
 6. For publishing, add tokens/IDs as in `docs/PLATFORM_SETUP.md`.
@@ -85,7 +85,7 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
 ## Conventions
 
 - Conventional Commits (Angular). Split changes by type/scope. Stage explicit files only.
-- Java toolchain 21 in modules; CI uses Java 21.
+- Java toolchain 25 in modules; CI uses Java 25.
 - Mod IDs lowercase with underscores; packages `com.yourorg.<modid>`.
 
 ## Current Mods

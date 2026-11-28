@@ -15,16 +15,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: 9.3.0
+          gradle-version: 9.9.2
           gradle-home-cache-includes: caches wrapper
 
       - name: Determine version
@@ -32,9 +32,11 @@ jobs:
         run: |
           VERSION=$(sed -n 's/^version=//p' mods/${MODID}/gradle.properties)
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          MC=$(sed -n 's/^minecraft = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          echo "mc=${MC}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and remap jar
-        run: gradle :mods:${MODID}:build :mods:${MODID}:remapJar
+      - name: Build jar
+        run: gradle :mods:${MODID}:build
 
       - name: Debug jars
         run: ls -R mods/${MODID}/build/libs
@@ -42,7 +44,7 @@ jobs:
       - name: Prepare jar
         run: |
           mkdir -p mods/${MODID}/dist
-          cp mods/${MODID}/build/libs/${MODID}-${{ steps.meta.outputs.version }}.jar mods/${MODID}/dist/${MODID}-cd-${{ github.run_id }}.jar
+          cp mods/${MODID}/build/libs/${MODID}-${{ steps.meta.outputs.version }}+${{ steps.meta.outputs.mc }}.jar mods/${MODID}/dist/${MODID}-cd-${{ github.run_id }}.jar
 
       - name: Publish to CurseForge
         uses: Kir-Antipov/mc-publish@v3
@@ -51,10 +53,10 @@ jobs:
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: mods/${{ env.MODID }}/dist/${{ env.MODID }}-cd-${{ github.run_id }}.jar
           name: Beautiful Day Counter (cd build)
-          version: cd-${{ github.run_id }}
+          version: cd-${{ github.run_id }}+${{ steps.meta.outputs.mc }}
           version-type: beta
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: ${{ steps.meta.outputs.mc }}
+          java: 25
           changelog: mods/${{ env.MODID }}/CHANGELOG.md
           fail-mode: warn

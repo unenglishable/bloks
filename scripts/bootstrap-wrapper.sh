@@ -19,7 +19,7 @@ fi
 VERSION="${USER_VERSION:-${VERSION_FROM_FILE:-9.3.0}}"
 echo "Bootstrapping Gradle wrapper ${VERSION}..."
 
-# Verify system Gradle version is recent enough to evaluate the build (Loom requires Gradle 8.x).
+# Verify system Gradle version is recent enough to evaluate the build (Loom requires a recent Gradle).
 if command -v gradle >/dev/null 2>&1; then
   # Robustly parse version from "Gradle X.Y[.Z]" line; works with BSD awk
   GV=$(gradle --version 2>/dev/null | awk '/^Gradle /{print $2; exit}')
@@ -28,11 +28,11 @@ if command -v gradle >/dev/null 2>&1; then
   MAJOR=${GV%%.*}
   if [ -z "${MAJOR}" ] || [ "${MAJOR}" -lt 8 ]; then
     echo "Error: System Gradle must be >= 8.x to evaluate this build (Fabric Loom plugin)." >&2
-    echo "Install Gradle ${VERSION} via asdf and retry: asdf install gradle ${VERSION}" >&2
+    echo "Install Gradle ${VERSION} (e.g., `mise install`) and retry" >&2
     exit 1
   fi
 else
-  echo "Error: gradle not found in PATH. Install Gradle ${VERSION} (e.g., via asdf) and retry." >&2
+  echo "Error: gradle not found in PATH. Install Gradle ${VERSION} (e.g., via mise) and retry." >&2
   exit 1
 fi
 

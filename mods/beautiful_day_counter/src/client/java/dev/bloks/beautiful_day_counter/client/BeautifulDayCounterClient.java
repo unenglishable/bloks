@@ -1,23 +1,26 @@
 package dev.bloks.beautiful_day_counter.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.bloks.beautiful_day_counter.client.config.Config;
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
 import dev.bloks.beautiful_day_counter.client.ui.Toasts;
 import dev.bloks.beautiful_day_counter.net.DayChangePayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BeautifulDayCounterClient implements ClientModInitializer {
   public static final Logger LOGGER = LoggerFactory.getLogger("beautiful_day_counter:client");
-  private net.minecraft.client.option.KeyBinding toggleKey;
+  private KeyMapping toggleKey;
 
   @Override
   public void onInitializeClient() {
@@ -33,37 +36,39 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
     }
     // Keybinding: toggle HUD on/off (default: H)
     var keyCategory =
-        net.minecraft.client.option.KeyBinding.Category.create(
-            Identifier.of(dev.bloks.beautiful_day_counter.BeautifulDayCounter.MOD_ID, "controls"));
+        KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(
+                dev.bloks.beautiful_day_counter.BeautifulDayCounter.MOD_ID, "controls"));
     toggleKey =
-        KeyBindingHelper.registerKeyBinding(
-            new net.minecraft.client.option.KeyBinding(
+        KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
                 "key.beautiful_day_counter.toggle",
-                InputUtil.Type.KEYSYM,
-                org.lwjgl.glfw.GLFW.GLFW_KEY_H,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_H,
                 keyCategory));
     // Register typed payload for S2C
-    PayloadTypeRegistry.playS2C().register(DayChangePayload.ID, DayChangePayload.CODEC);
+    PayloadTypeRegistry.clientboundPlay().register(DayChangePayload.TYPE, DayChangePayload.CODEC);
     ClientPlayNetworking.registerGlobalReceiver(
-        DayChangePayload.ID,
+        DayChangePayload.TYPE,
         (payload, context) -> {
           long day = payload.day();
-          var client = net.minecraft.client.MinecraftClient.getInstance();
-          client.execute(
-              () -> {
-                ClientState.get().setCurrentDay(day);
-                LOGGER.debug("Day updated from payload: {}", day);
-                // Show native toast via ToastManager if enabled
-                if (ClientState.get().isToastEnabled()) {
-                  Toasts.showDayToast(day, ClientState.get().getDayLabel());
-                }
-              });
+          var client = Minecraft.getInstance();
+          client.execute(() -> {
+            ClientState.get().setCurrentDay(day);
+            LOGGER.debug("Day updated from payload: {}", day);
+            // Show native toast via ToastManager if enabled
+            if (ClientState.get().isToastEnabled()) {
+              Toasts.showDayToast(day, ClientState.get().getDayLabel());
+            }
+          });
         });
 
     // HUD overlay: render a subtle day counter each frame when visible
-    HudRenderCallback.EVENT.register(
-        (drawContext, tickDelta) -> {
-          var mc = net.minecraft.client.MinecraftClient.getInstance();
+    HudElementRegistry.addLast(
+        Identifier.fromNamespaceAndPath(
+            dev.bloks.beautiful_day_counter.BeautifulDayCounter.MOD_ID, "day_counter"),
+        (graphics, deltaTracker) -> {
+          var mc = Minecraft.getInstance();
           var state = ClientState.get();
           if (mc == null || mc.player == null) {
             return;
@@ -71,22 +76,22 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
           if (!mc.player.isAlive()) {
             return;
           }
-          if (mc.options.hudHidden) {
+          if (mc.gui.hud.isHidden()) {
             return; // respect F1 Hide GUI
           }
           if (!state.isHudVisible()) {
             return;
           }
           long day = state.getCurrentDay();
-          if (day <= 0 && mc.world != null) {
+          if (day <= 0 && mc.level != null) {
             // Fallback compute for first-frame visibility
-            day = (mc.world.getTimeOfDay() / 24000L) + 1L;
+            day = (mc.level.getOverworldClockTime() / 24000L) + 1L;
           }
           String text = state.getDayLabel() + " " + Math.max(day, 1);
-          int screenW = mc.getWindow().getScaledWidth();
-          int screenH = mc.getWindow().getScaledHeight();
-          int textW = mc.textRenderer.getWidth(text);
-          int textH = mc.textRenderer.fontHeight;
+          int screenW = mc.getWindow().getGuiScaledWidth();
+          int screenH = mc.getWindow().getGuiScaledHeight();
+          int textW = mc.font.width(text);
+          int textH = mc.font.lineHeight;
           int margin = 4;
           int x;
           int y;
@@ -110,41 +115,39 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
             }
           }
           // Draw day text (opaque white)
-          drawContext.drawTextWithShadow(
-              mc.textRenderer, net.minecraft.text.Text.literal(text), x, y, 0xFFFFFFFF);
+          graphics.text(mc.font, Component.literal(text), x, y, 0xFFFFFFFF, true);
         });
 
     // Client-only fallback: detect day change based on client world time if no packet arrives
-    ClientTickEvents.END_CLIENT_TICK.register(
-        client -> {
-          if (client.world == null) {
-            return;
-          }
-          long computedDay = (client.world.getTimeOfDay() / 24000L) + 1L;
-          var state = ClientState.get();
-          // Handle toggle key
-          if (toggleKey != null && toggleKey.wasPressed()) {
-            state.toggleHudVisible();
-            cfg.hudVisible = state.isHudVisible();
-            cfg.save();
-            // Brief confirmation toast
-            if (ClientState.get().isToastEnabled()) {
-              Toasts.showDayToast(
-                  state.getCurrentDay(), state.isHudVisible() ? state.getDayLabel() : "");
-            }
-          }
-          if (state.getCurrentDay() == 0L) {
-            state.setCurrentDay(computedDay); // initialize on join to avoid catch-up toast
-            return;
-          }
-          if (computedDay > state.getCurrentDay()) {
-            state.setCurrentDay(computedDay);
-            LOGGER.debug("Day advanced (client fallback): {}", computedDay);
-            if (ClientState.get().isToastEnabled()) {
-              Toasts.showDayToast(computedDay, state.getDayLabel());
-            }
-          }
-          // No action-bar spam; HUD overlay renders each frame via HudRenderCallback
-        });
+    ClientTickEvents.END_CLIENT_TICK.register(client -> {
+      if (client.level == null) {
+        return;
+      }
+      long computedDay = (client.level.getOverworldClockTime() / 24000L) + 1L;
+      var state = ClientState.get();
+      // Handle toggle key
+      if (toggleKey != null && toggleKey.consumeClick()) {
+        state.toggleHudVisible();
+        cfg.hudVisible = state.isHudVisible();
+        cfg.save();
+        // Brief confirmation toast
+        if (ClientState.get().isToastEnabled()) {
+          Toasts.showDayToast(
+              state.getCurrentDay(), state.isHudVisible() ? state.getDayLabel() : "");
+        }
+      }
+      if (state.getCurrentDay() == 0L) {
+        state.setCurrentDay(computedDay); // initialize on join to avoid catch-up toast
+        return;
+      }
+      if (computedDay > state.getCurrentDay()) {
+        state.setCurrentDay(computedDay);
+        LOGGER.debug("Day advanced (client fallback): {}", computedDay);
+        if (ClientState.get().isToastEnabled()) {
+          Toasts.showDayToast(computedDay, state.getDayLabel());
+        }
+      }
+      // No action-bar spam; HUD overlay renders each frame via HudRenderCallback
+    });
   }
 }

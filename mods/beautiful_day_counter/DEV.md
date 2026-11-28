@@ -16,7 +16,7 @@ This file is for contributors. Player-facing docs live in `README.md`.
 ## Local Dev
 
 - Run client: `./gradlew :mods:beautiful_day_counter:runClient`
-- Build jar: `./gradlew :mods:beautiful_day_counter:remapJar`
+- Build jar: `./gradlew :mods:beautiful_day_counter:build`
 - Lint/format: `spotlessApply`, `checkstyleMain`, `spotbugsMain`
 
 ## Files of Interest

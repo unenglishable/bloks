@@ -1,41 +1,42 @@
 package dev.bloks.beautiful_day_counter.client.ui;
 
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.toast.Toast;
-import net.minecraft.client.toast.ToastManager;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.toasts.Toast;
+import net.minecraft.client.gui.components.toasts.ToastManager;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
- * Minimal custom toast using Yarn 1.21.11 APIs. Draws a single line of text for a fixed duration.
+ * Minimal custom toast using Mojang-named 26.x APIs. Draws a single line of text for a fixed
+ * duration.
  */
 public final class DayToast implements Toast {
-  private final Text title;
+  private final Component title;
   private final long displayMs;
   private final Runnable onHide;
   private long startTime = -1L;
   private boolean notified = false;
   private Visibility visibility = Visibility.SHOW;
 
-  public DayToast(Text title, long displayMs, Runnable onHide) {
+  public DayToast(Component title, long displayMs, Runnable onHide) {
     this.title = title;
     this.displayMs = displayMs;
     this.onHide = onHide;
   }
 
   @Override
-  public void draw(DrawContext context, TextRenderer textRenderer, long time) {
+  public void extractRenderState(GuiGraphicsExtractor context, Font font, long time) {
     // Layout constants
     int pad = 8;
     int iconSize = 16;
     int iconPad = 6;
 
-    int textW = textRenderer.getWidth(title);
+    int textW = font.width(title);
     // Space: [pad][clock 16][pad][text][pad]
     int bw = Math.max(140, pad + iconSize + iconPad + textW + pad);
-    int bh = Math.max(24, textRenderer.fontHeight + pad);
+    int bh = Math.max(24, font.lineHeight + pad);
     int bx = 0;
     int by = 0;
 
@@ -51,12 +52,12 @@ public final class DayToast implements Toast {
     int iconX = bx + pad;
     int iconY = by + (bh - iconSize) / 2;
     // Left icon: clock item
-    context.drawItem(new ItemStack(Items.CLOCK), iconX, iconY);
+    context.item(new ItemStack(Items.CLOCK), iconX, iconY);
 
     // Bright, readable text with shadow, vertically centered
     int textX = iconX + iconSize + iconPad;
-    int textY = by + (bh - textRenderer.fontHeight) / 2;
-    context.drawTextWithShadow(textRenderer, title, textX, textY, 0xFFFFFFFF);
+    int textY = by + (bh - font.lineHeight) / 2;
+    context.text(font, title, textX, textY, 0xFFFFFFFF, true);
 
     // No right icon (moon) after de-scope of moon feature
   }
@@ -76,7 +77,7 @@ public final class DayToast implements Toast {
   }
 
   @Override
-  public Visibility getVisibility() {
+  public Visibility getWantedVisibility() {
     return visibility;
   }
 }
