@@ -32,6 +32,15 @@ Tooling via mise
   (requires a locally installed Gradle via asdf) or use `gradle` directly.
 - Versions source of truth: `.tool-versions`. Keep CI workflows (Gradle/Node) aligned with it.
 
+## Multi-Version Support
+
+- `main` targets the latest stable Minecraft; older versions we support live on long-lived
+  `mc/<minecraft-version>` branches with their own release lines and namespaced tags. Full policy,
+  tag formats, and checklists: [docs/MULTI_VERSION.md](docs/MULTI_VERSION.md).
+- Never merge `mc/*` branches into each other or into `main`; backport with `git cherry-pick -x`.
+- Before bumping `main` to a new Minecraft version, decide whether the outgoing version needs an
+  `mc/<old-version>` branch and cut it first.
+
 ## Dependencies & Tooling
 
 - Apply `fabric-loom` in mod subprojects.

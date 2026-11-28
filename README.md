@@ -25,7 +25,8 @@ repo. Each mod lives under `mods/<modid>` and can be built and released independ
   - [release.yml](.github/workflows/release.yml) tag-driven release `<modid>-v*` (Java 25)
   - [publish-mod.yml](.github/workflows/publish-mod.yml) semantic-release per mod (manual)
   - Docs: [AGENTS.md](AGENTS.md), [CI_PLAN.md](docs/CI_PLAN.md),
-    [PUBLISHING.md](docs/PUBLISHING.md), [PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md)
+    [PUBLISHING.md](docs/PUBLISHING.md), [PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md),
+    [MULTI_VERSION.md](docs/MULTI_VERSION.md)
 
 ## CI & Releases
 

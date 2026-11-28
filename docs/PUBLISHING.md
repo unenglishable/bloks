@@ -5,6 +5,8 @@ This monorepo publishes each Fabric mod independently via tags and GitHub Releas
 Tagging scheme
 
 - Format: `<modid>-v<semver>` (examples: `beautiful_day_counter-v0.1.0`).
+- Legacy Minecraft versions use `<modid>-mc<minecraft>-v<semver>` on `mc/*` branches; see
+  [MULTI_VERSION.md](MULTI_VERSION.md).
 - The workflow builds only the tagged mod and attaches its JAR to the release.
 
 Version format
