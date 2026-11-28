@@ -151,6 +151,20 @@ Documentation boundaries
 
 ## External Data & Version Pinning
 
+- **Pin released versions only, never betas/alphas/snapshots/RCs.** Players run the latest _release_
+  of Fabric API, Mod Menu, etc., and the mod's `fabric.mod.json` dependency floor is taken from the
+  catalog versions, so pinning a pre-release makes the mod unloadable for them (e.g. we use Fabric
+  API 0.166.2, not the 0.167.0 beta).
+
+  - Check the release channel, not Maven's `<latest>` (it includes pre-releases). For
+    Modrinth-hosted projects:
+    `curl -s 'https://api.modrinth.com/v2/project/<slug>/version?game_versions=["<mc>"]&loaders=["fabric"]'`
+    and pick the newest with `version_type: release`.
+  - Re-check when bumping the Minecraft version and before each release.
+  - Current exception: Fabric Loom is on `1.20.0-alpha.32` because the stable 1.19.6 cannot resolve
+    Minecraft 26.3's LWJGL libraries. Loom is a build tool and is not shipped to players. Move to
+    the stable release as soon as one supports 26.x.
+
 - Do not claim knowledge of “latest” dependency/plugin versions if network access is unavailable.
 - When a version is needed, ask the user to provide authoritative metadata (e.g.,
   `maven-metadata.xml`) via `curl` and paste/upload, then pin the exact version in
