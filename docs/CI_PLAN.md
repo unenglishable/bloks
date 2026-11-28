@@ -31,3 +31,14 @@ Security & caching
 
 - Gradle caches via gradle-build-action.
 - Wrapper validation if wrapper files exist.
+
+## Minecraft update check
+
+- `.github/workflows/minecraft-update-check.yml` runs daily (and on demand) and calls
+  `scripts/check-minecraft-update.sh`.
+- When Fabric's latest stable Minecraft differs from `minecraft` in `gradle/libs.versions.toml`, it
+  opens an "Update to Minecraft X" issue (label `minecraft-update`). When Fabric API and Mod Menu
+  both have _release_ builds for X, it adds a "ready to port" comment, so GitHub emails twice: once
+  when the version ships and once when it is actually portable.
+- Local test: `DRY_RUN=1 scripts/check-minecraft-update.sh` (set `CATALOG` to a file with an older
+  `minecraft = "..."` line to simulate an update).

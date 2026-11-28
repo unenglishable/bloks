@@ -1,0 +1,22 @@
+name: Minecraft Update Check
+
+on:
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for a newer Minecraft release
+        run: bash scripts/check-minecraft-update.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
