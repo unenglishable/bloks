@@ -7,6 +7,7 @@ plugins {
 loom {
   // Ensure src/client/java is compiled and on the classpath for runClient
   splitEnvironmentSourceSets()
+  mixin { useLegacyMixinAp.set(true) }
 }
 
 java {
