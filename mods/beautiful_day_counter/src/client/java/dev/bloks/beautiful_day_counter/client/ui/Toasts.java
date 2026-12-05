@@ -10,10 +10,6 @@ public final class Toasts {
   private Toasts() {}
 
   public static void showDayToast(long day, String label) {
-    Minecraft mc = Minecraft.getInstance();
-    if (mc == null) {
-      return;
-    }
     ClientState state = ClientState.get();
     // Prevent queuing multiple toasts at once
     if (!ToastTiming.mayShow(state.isToastActive())) {
@@ -21,7 +17,8 @@ public final class Toasts {
     }
     state.setToastActive(true);
     Component title = Component.literal(ToastTiming.title(label, day));
-    mc.getToasts()
+    Minecraft.getInstance()
+        .getToasts()
         .addToast(new DayToast(title, ToastTiming.DISPLAY_MS, () -> state.setToastActive(false)));
   }
 }
