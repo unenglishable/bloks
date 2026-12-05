@@ -1,6 +1,7 @@
 package dev.bloks.beautiful_day_counter.client.config;
 
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
+import dev.bloks.beautiful_day_counter.ui.ConfigLayout;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,9 +23,9 @@ public class ConfigScreen extends Screen {
   private final Config config;
   private int scroll = 0;
   private int contentHeight = 0;
-  private static final int ROW_SPACING = 30;
+  private static final int ROW_SPACING = ConfigLayout.ROW_SPACING;
   private static final int CONTROL_HEIGHT = 20;
-  private static final int MARGIN = 12;
+  private static final int MARGIN = ConfigLayout.MARGIN;
 
   @SuppressFBWarnings(
       value = "EI_EXPOSE_REP2",
@@ -258,39 +259,20 @@ public class ConfigScreen extends Screen {
   private void relayout() {
     int centerX = this.width / 2;
     // Compute content height using row spacing
-    int rows = 0;
-    if (labelField != null) {
-      rows++;
-    }
-    if (toggleHudBtn != null) {
-      rows++;
-    }
-    if (cornerBtn != null) {
-      rows++;
-    }
-    if (toastBtn != null) {
-      rows++;
-    }
-    if (deathClipBtn != null) {
-      rows++;
-    }
-    if (deathClipBtn != null) {
-      rows++;
-    }
-    if (saveBtn != null) {
-      rows++;
-    }
+    int rows =
+        ConfigLayout.rowCount(
+            labelField != null,
+            toggleHudBtn != null,
+            cornerBtn != null,
+            toastBtn != null,
+            deathClipBtn != null,
+            saveBtn != null);
     // + Cancel shares row with Save (same y)
-    contentHeight = rows * ROW_SPACING;
-    int viewport = this.height - 2 * MARGIN;
-    int startY;
-    if (contentHeight <= viewport) {
-      // Center vertically
-      startY = (this.height - contentHeight) / 2;
+    contentHeight = ConfigLayout.contentHeight(rows);
+    if (ConfigLayout.fits(this.height, contentHeight)) {
       scroll = 0;
-    } else {
-      startY = MARGIN - scroll;
     }
+    int startY = ConfigLayout.startY(this.height, contentHeight, scroll);
     int y = startY;
     if (labelField != null) {
       labelField.setX(centerX - 100);
