@@ -1,11 +1,24 @@
 package dev.bloks.beautiful_day_counter.client.ui;
 
-/** Stub for bloks-eix.4, which replaces this with the real toast implementation. */
+import dev.bloks.beautiful_day_counter.client.state.ClientState;
+import dev.bloks.beautiful_day_counter.ui.ToastTiming;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
+/** Entry point for showing the day toast on the 1.20.1 {@code ToastComponent}. */
 public final class Toasts {
   private Toasts() {}
 
-  /** Placeholder; intentionally does nothing until bloks-eix.4 lands. */
   public static void showDayToast(long day, String label) {
-    // no-op stub (bloks-eix.4)
+    ClientState state = ClientState.get();
+    // Prevent queuing multiple toasts at once
+    if (!ToastTiming.mayShow(state.isToastActive())) {
+      return;
+    }
+    state.setToastActive(true);
+    Component title = Component.literal(ToastTiming.title(label, day));
+    Minecraft.getInstance()
+        .getToasts()
+        .addToast(new DayToast(title, ToastTiming.DISPLAY_MS, () -> state.setToastActive(false)));
   }
 }
