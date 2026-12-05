@@ -1,5 +1,6 @@
 package dev.bloks.beautiful_day_counter.mixin.client;
 
+import dev.bloks.beautiful_day_counter.DayCalc;
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -46,7 +47,7 @@ public abstract class DeathScreenMixin extends Screen {
     long day = ClientState.get().getCurrentDay();
     var mc = Minecraft.getInstance();
     if (day <= 0 && mc != null && mc.level != null) {
-      day = (mc.level.getOverworldClockTime() / 24000L) + 1L;
+      day = DayCalc.dayFor(mc.level.getOverworldClockTime());
     }
     if (day <= 0 || mc == null) {
       return;
