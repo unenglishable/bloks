@@ -29,7 +29,9 @@ subprojects {
   apply(plugin = "com.github.spotbugs")
 
   configure<CheckstyleExtension> {
-    toolVersion = "14.4.0"
+    // 11.x is the last Checkstyle line that runs on Java 17 (12+ needs Java 21), and this branch
+    // compiles for Java 17 (Minecraft 1.20.1).
+    toolVersion = "11.1.0"
     // Use the repo-root config for all modules instead of per-module paths
     configDirectory.set(rootProject.file("config/checkstyle"))
     isShowViolations = true
@@ -56,22 +58,6 @@ subprojects {
       if (isSarif) {
         outputLocation.set(sarifTarget)
       }
-    }
-  }
-}
-
-// Checkstyle 14 needs Java 21+, but the mod itself compiles for Java 17 (Minecraft 1.20.1). Run the
-// lint tool on the Gradle JVM's Java instead; it only parses source text, so the mod's target
-// release is unaffected.
-subprojects {
-  pluginManager.withPlugin("java-base") {
-    val toolchains = extensions.getByType<JavaToolchainService>()
-    tasks.withType<Checkstyle>().configureEach {
-      javaLauncher.set(
-        toolchains.launcherFor {
-          languageVersion.set(JavaLanguageVersion.of(25))
-        }
-      )
     }
   }
 }
