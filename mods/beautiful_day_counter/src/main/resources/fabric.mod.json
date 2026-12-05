@@ -14,9 +14,6 @@
     ],
     "client": [
       "dev.bloks.beautiful_day_counter.client.BeautifulDayCounterClient"
-    ],
-    "modmenu": [
-      "dev.bloks.beautiful_day_counter.client.config.ModMenuEntrypoint"
     ]
   },
   "mixins": [
@@ -25,7 +22,8 @@
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "fabric-api": ">=${fabric_api}",
-    "minecraft": ">=${minecraft}"
+    "minecraft": "~${minecraft}",
+    "java": ">=17"
   },
   "suggests": {
     "modmenu": "*"

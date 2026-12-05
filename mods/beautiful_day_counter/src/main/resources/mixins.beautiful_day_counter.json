@@ -2,10 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.bloks.beautiful_day_counter.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": [
-    "client.DeathScreenMixin"
-  ],
+  "compatibilityLevel": "JAVA_17",
   "injectors": {
     "defaultRequire": 1
   }

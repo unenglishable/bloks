@@ -5,13 +5,6 @@ pluginManagement {
     gradlePluginPortal()
     mavenCentral()
   }
-  resolutionStrategy {
-    eachPlugin {
-      if (requested.id.id == "net.fabricmc.fabric-loom") {
-        useModule("net.fabricmc:fabric-loom:${requested.version}")
-      }
-    }
-  }
 }
 
 rootProject.name = "bloks"

@@ -10,34 +10,23 @@ loom {
 }
 
 java {
-  toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+  toolchain.languageVersion.set(JavaLanguageVersion.of(17))
   withSourcesJar()
 }
 
 dependencies {
   minecraft(libs.minecraft)
-  implementation(libs.fabric.loader)
-  implementation(libs.fabric.api)
+  mappings(loom.officialMojangMappings())
+  modImplementation(libs.fabric.loader)
+  modImplementation(libs.fabric.api)
   // Optional integration with Mod Menu for config UI
-  compileOnly(libs.modmenu)
-  runtimeOnly(libs.modmenu)
+  modCompileOnly(libs.modmenu)
+  modRuntimeOnly(libs.modmenu)
   // SpotBugs annotations for targeted suppressions
   compileOnly(libs.spotbugsAnnotations)
   testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
   testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
-}
-
-// Loom restricts org.lwjgl to Maven Central, but Minecraft 26.3 requests Mojang's custom
-// lwjgl-freetype "-mojang" build, which only lives on libraries.minecraft.net. Fall back to the
-// upstream release of the same LWJGL version so the dependency resolves.
-configurations.configureEach {
-  resolutionStrategy.eachDependency {
-    if (requested.group == "org.lwjgl" && requested.version?.contains("-mojang") == true) {
-      useVersion(requested.version!!.substringBefore("-mojang"))
-      because("Mojang-patched LWJGL builds are not on Maven Central")
-    }
-  }
 }
 
 val vc = extensions.getByType<VersionCatalogsExtension>().named("libs")
