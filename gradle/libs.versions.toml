@@ -2,6 +2,11 @@
 minecraft = "1.20.1"
 fabric_loader = "0.20.1"
 fabric_api = "0.92.13+1.20.1"
+# Dependency floors written into fabric.mod.json (what players must have), separate from the
+# versions we compile against. 0.92.0 is the first 1.20.1 build we verified compiles and tests
+# clean (2026-12-11); its own fabric.mod.json requires Loader >=0.15.6.
+fabric_loader_floor = "0.15.6"
+fabric_api_floor = "0.92.0+1.20.1"
 loom = "1.19.7"
 modmenu = "7.2.2"
 

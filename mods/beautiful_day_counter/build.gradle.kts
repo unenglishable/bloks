@@ -40,8 +40,9 @@ version = "${project.version}+${vc.findVersion("minecraft").get().requiredVersio
 tasks.processResources {
   val props = mapOf(
     "version" to project.version.toString(),
-    "fabric_loader" to vc.findVersion("fabric_loader").get().requiredVersion,
-    "fabric_api" to vc.findVersion("fabric_api").get().requiredVersion,
+    // Floors, not the compile versions: players on older loaders/Fabric API must still load the mod.
+    "fabric_loader" to vc.findVersion("fabric_loader_floor").get().requiredVersion,
+    "fabric_api" to vc.findVersion("fabric_api_floor").get().requiredVersion,
     "minecraft" to vc.findVersion("minecraft").get().requiredVersion
   )
   inputs.properties(props)
