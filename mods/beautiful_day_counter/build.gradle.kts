@@ -28,7 +28,7 @@ dependencies {
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
 }
 
-// Loom restricts org.lwjgl to Maven Central, but Minecraft 26.3 requests Mojang's custom
+// Loom restricts org.lwjgl to Maven Central, but Minecraft 26.x requests Mojang's custom
 // lwjgl-freetype "-mojang" build, which only lives on libraries.minecraft.net. Fall back to the
 // upstream release of the same LWJGL version so the dependency resolves.
 configurations.configureEach {
@@ -43,7 +43,7 @@ configurations.configureEach {
 val vc = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 // gradle.properties holds plain semver (semantic-release rewrites it). Append the Minecraft version
-// as SemVer build metadata, e.g. 1.0.0+26.3, so the jar name, fabric.mod.json and the published
+// as SemVer build metadata, e.g. 1.0.0+26.4, so the jar name, fabric.mod.json and the published
 // version all say which Minecraft release the build targets.
 version = "${project.version}+${vc.findVersion("minecraft").get().requiredVersion}"
 
