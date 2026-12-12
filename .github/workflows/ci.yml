@@ -25,6 +25,14 @@ jobs:
         if: ${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') != '' }}
         uses: gradle/actions/wrapper-validation@v5
 
+      # Minecraft 1.20.1 compiles for Java 17 through a Gradle toolchain. Install it first so the
+      # Java ${{ matrix.java }} step below leaves JAVA_HOME pointing at the JVM that runs Gradle.
+      - name: Set up Java 17 (compile toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
@@ -37,6 +45,14 @@ jobs:
           gradle-version: 9.9.2
           cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork }}
           gradle-home-cache-includes: caches wrapper
+
+      # Gradle does not discover JAVA_HOME_17_X64 on its own; tell toolchain resolution where JDK 17
+      # is (no auto-provisioning resolver is configured).
+      - name: Point Gradle toolchains at JDK 17
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.java.installations.paths=${JAVA_HOME_17_X64}" >> ~/.gradle/gradle.properties
+          cat ~/.gradle/gradle.properties
 
       - name: Assemble
         run: gradle assemble
