@@ -68,7 +68,7 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath(
             dev.bloks.beautiful_day_counter.BeautifulDayCounter.MOD_ID, "day_counter"),
-        (graphics, deltaTracker) -> {
+        graphics -> {
           var mc = Minecraft.getInstance();
           var state = ClientState.get();
           if (mc == null || mc.player == null) {
