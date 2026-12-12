@@ -3,6 +3,16 @@
 A lightweight, vanilla‑feeling day tracker for Minecraft Java (Fabric). Shows a subtle counter and a
 slide‑in toast announcing each new day.
 
+## Minecraft 1.20.1 (legacy branch)
+
+This is the `mc/1.20.1` release line. It is a separate codebase from `main`, which always targets
+the latest Minecraft release, and it has its own versions and tags
+(`beautiful_day_counter-mc1.20.1-v<version>`).
+
+- Support tier: Legacy. Bug fixes always; new features best‑effort.
+- Requires: Minecraft 1.20.1, Fabric Loader 0.15.6 or newer, Fabric API 0.92.0 or newer for 1.20.1,
+  and Java 17. Mod Menu is optional (it provides the config screen).
+
 ## What It Does (Player Guide)
 
 - Day counter: Displays “Day N” unobtrusively. Toggle visibility with H.
