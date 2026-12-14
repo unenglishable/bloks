@@ -1,3 +1,18 @@
+# [2.0.0](https://github.com/unenglishable/bloks/compare/beautiful_day_counter-v1.0.0...beautiful_day_counter-v2.0.0) (2026-12-14)
+
+
+* feat(beautiful_day_counter)!: support Minecraft 26.4 ([a9ce52e](https://github.com/unenglishable/bloks/commit/a9ce52e7eed407e8281916e559792c0b02ef5d01))
+
+
+### Bug Fixes
+
+* **beautiful_day_counter:** count death clip row once in config screen layout ([282f612](https://github.com/unenglishable/bloks/commit/282f61261bcae2cdf9cfd8d36187f065fdd68cbb))
+
+
+### BREAKING CHANGES
+
+* requires Minecraft 26.4; 26.3 is no longer supported
+
 # [1.0.0](https://github.com/unenglishable/bloks/compare/beautiful_day_counter-v0.3.0...beautiful_day_counter-v1.0.0) (2026-11-28)
 
 
