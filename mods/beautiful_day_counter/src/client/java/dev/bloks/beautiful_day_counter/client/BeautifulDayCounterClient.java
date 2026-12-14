@@ -1,6 +1,7 @@
 package dev.bloks.beautiful_day_counter.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.bloks.beautiful_day_counter.DayCalc;
 import dev.bloks.beautiful_day_counter.client.config.Config;
 import dev.bloks.beautiful_day_counter.client.state.ClientState;
 import dev.bloks.beautiful_day_counter.client.ui.Toasts;
@@ -67,7 +68,7 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath(
             dev.bloks.beautiful_day_counter.BeautifulDayCounter.MOD_ID, "day_counter"),
-        (graphics, deltaTracker) -> {
+        graphics -> {
           var mc = Minecraft.getInstance();
           var state = ClientState.get();
           if (mc == null || mc.player == null) {
@@ -85,7 +86,7 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
           long day = state.getCurrentDay();
           if (day <= 0 && mc.level != null) {
             // Fallback compute for first-frame visibility
-            day = (mc.level.getOverworldClockTime() / 24000L) + 1L;
+            day = DayCalc.dayFor(mc.level.getOverworldClockTime());
           }
           String text = state.getDayLabel() + " " + Math.max(day, 1);
           int screenW = mc.getWindow().getGuiScaledWidth();
@@ -123,7 +124,7 @@ public class BeautifulDayCounterClient implements ClientModInitializer {
       if (client.level == null) {
         return;
       }
-      long computedDay = (client.level.getOverworldClockTime() / 24000L) + 1L;
+      long computedDay = DayCalc.dayFor(client.level.getOverworldClockTime());
       var state = ClientState.get();
       // Handle toggle key
       if (toggleKey != null && toggleKey.consumeClick()) {

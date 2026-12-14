@@ -30,7 +30,7 @@ public class BeautifulDayCounter implements ModInitializer {
       return;
     }
     long timeOfDay = world.getOverworldClockTime();
-    long day = (timeOfDay / 24000L) + 1L; // Day 1 starts at 0..23999
+    long day = DayCalc.dayFor(timeOfDay);
     if (day != lastDay) {
       if (lastDay != -1L) {
         LOGGER.info("Welcome to Day {}!", day);
